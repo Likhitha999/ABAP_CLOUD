@@ -161,7 +161,7 @@
     "APPL":"S",
     "FIXPT":"X",
     "LDBNAME":"D$S",
-    "UCCHECK":"X"
+    "UCCHECK":"5"
    },
    {
     "NAME":"ZCL_BOOK_GENERATE_DATA========CCDEF",

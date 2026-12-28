@@ -352,3 +352,72 @@ CLASS ltc_book_handler IMPLEMENTATION.
   ENDMETHOD.
 
 ENDCLASS.
+*----------------------------------------------------------------------*
+* ABAP Unit tests for the calculated field StatusCriticality of ZR_BOOK
+* Table ZBOOK_A is replaced by a CDS test double.
+*----------------------------------------------------------------------*
+CLASS ltc_book_cds DEFINITION FINAL
+  FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+
+  PRIVATE SECTION.
+    CLASS-DATA cds_env TYPE REF TO if_cds_test_environment.
+
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+
+    METHODS assert_criticality
+      IMPORTING i_status      TYPE zbook_a-status
+                i_criticality TYPE zr_book-StatusCriticality.
+
+    METHODS available_is_green       FOR TESTING.
+    METHODS borrowed_is_orange       FOR TESTING.
+    METHODS unknown_status_is_neutral FOR TESTING.
+ENDCLASS.
+
+
+CLASS ltc_book_cds IMPLEMENTATION.
+
+  METHOD class_setup.
+    cds_env = cl_cds_test_environment=>create( i_for_entity = 'ZR_BOOK' ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    cds_env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    cds_env->clear_doubles( ).
+  ENDMETHOD.
+
+  METHOD assert_criticality.
+    DATA db_rows TYPE STANDARD TABLE OF zbook_a WITH EMPTY KEY.
+    db_rows = VALUE #( ( book_uuid = CONV sysuuid_x16( 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB01' )
+                         book_id   = '00000001'
+                         status    = i_status ) ).
+    cds_env->insert_test_data( db_rows ).
+
+    SELECT FROM zr_book
+      FIELDS BookID, StatusCriticality
+      WHERE BookID = '00000001'
+      INTO TABLE @DATA(books).
+
+    cl_abap_unit_assert=>assert_equals( act = lines( books ) exp = 1 ).
+    cl_abap_unit_assert=>assert_equals( act = books[ 1 ]-StatusCriticality
+                                        exp = i_criticality
+                                        msg = |Wrong criticality for status '{ i_status }'| ).
+  ENDMETHOD.
+
+  METHOD available_is_green.
+    assert_criticality( i_status = 'A' i_criticality = 3 ).
+  ENDMETHOD.
+
+  METHOD borrowed_is_orange.
+    assert_criticality( i_status = 'B' i_criticality = 2 ).
+  ENDMETHOD.
+
+  METHOD unknown_status_is_neutral.
+    assert_criticality( i_status = 'X' i_criticality = 0 ).
+  ENDMETHOD.
+
+ENDCLASS.
