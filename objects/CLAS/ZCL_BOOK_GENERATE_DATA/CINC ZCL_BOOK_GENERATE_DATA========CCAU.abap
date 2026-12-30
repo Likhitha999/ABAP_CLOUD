@@ -3,6 +3,7 @@
 * ABAP Unit tests for ZCL_BOOK_GENERATE_DATA
 * Table ZBOOK_A is replaced by an Open SQL test double, so the DELETE
 * and INSERT in the class never touch real data.
+* Also used to try out the ABAP Unit step in ReleaseOwl.
 *----------------------------------------------------------------------*
 CLASS ltc_generate_data DEFINITION FINAL
   FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
